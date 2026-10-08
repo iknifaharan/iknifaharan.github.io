@@ -1,105 +1,92 @@
 (() => {
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  'use strict';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const header = document.querySelector('[data-header]');
-  const navToggle = document.querySelector('.nav-toggle');
-  const nav = document.querySelector('.nav-links');
+  const navButton = document.querySelector('.nav-toggle');
+  const navLinks = document.querySelector('.nav-links');
+  const mobileNav = window.matchMedia('(max-width: 700px)');
 
-  const updateHeader = () => header?.classList.toggle('scrolled', window.scrollY > 18);
+  if (navButton && navLinks) {
+    document.documentElement.classList.add('menu-ready');
+    const setMenu = open => {
+      navButton.setAttribute('aria-expanded', String(open));
+      navButton.querySelector('[data-menu-label]').textContent = open ? 'Close' : 'Menu';
+      navLinks.classList.toggle('open', open);
+    };
+    navButton.addEventListener('click', () => setMenu(navButton.getAttribute('aria-expanded') !== 'true'));
+    navLinks.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
+    document.addEventListener('click', event => {
+      if (!event.target.closest('.nav') && navButton.getAttribute('aria-expanded') === 'true') setMenu(false);
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && navButton.getAttribute('aria-expanded') === 'true') {
+        setMenu(false);
+        navButton.focus();
+      }
+    });
+    mobileNav.addEventListener('change', () => setMenu(false));
+  }
+
+  const updateHeader = () => header?.classList.toggle('scrolled', window.scrollY > 16);
   updateHeader();
   window.addEventListener('scroll', updateHeader, { passive: true });
+  document.querySelectorAll('[data-year]').forEach(item => { item.textContent = String(new Date().getFullYear()); });
 
-  const setNavigation = open => {
-    navToggle?.setAttribute('aria-expanded', String(open));
-    const label = navToggle?.querySelector('.sr-only');
-    if (label) label.textContent = open ? 'Close navigation' : 'Open navigation';
-    nav?.classList.toggle('open', open);
-    document.body.classList.toggle('nav-open', open);
-  };
-
-  navToggle?.addEventListener('click', () => setNavigation(navToggle.getAttribute('aria-expanded') !== 'true'));
-  nav?.addEventListener('click', event => {
-    if (event.target.closest('a')) setNavigation(false);
-  });
-  window.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && navToggle?.getAttribute('aria-expanded') === 'true') {
-      setNavigation(false);
-      navToggle.focus();
-    }
-  });
-
-  document.querySelectorAll('.details-toggle').forEach(button => {
-    button.addEventListener('click', () => {
-      const panel = document.getElementById(button.getAttribute('aria-controls'));
-      const willOpen = button.getAttribute('aria-expanded') !== 'true';
-
-      document.querySelectorAll('.details-toggle[aria-expanded="true"]').forEach(openButton => {
-        if (openButton === button) return;
-        openButton.setAttribute('aria-expanded', 'false');
-        const openPanel = document.getElementById(openButton.getAttribute('aria-controls'));
-        openPanel?.classList.remove('opening');
-        if (openPanel) openPanel.hidden = true;
-      });
-
-      button.setAttribute('aria-expanded', String(willOpen));
-      if (!panel) return;
-      panel.hidden = !willOpen;
-      panel.classList.toggle('opening', willOpen && !reduceMotion);
-    });
-  });
-
-  const revealItems = document.querySelectorAll('.reveal');
-  if (reduceMotion || !('IntersectionObserver' in window)) {
-    revealItems.forEach(item => item.classList.add('visible'));
-  } else {
-    const revealObserver = new IntersectionObserver(entries => {
+  if (!reducedMotion && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('visible');
-        revealObserver.unobserve(entry.target);
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
       });
-    }, { threshold: 0.1, rootMargin: '0px 0px -45px' });
-    revealItems.forEach(item => revealObserver.observe(item));
+    }, { threshold: 0.06 });
+    document.querySelectorAll('.reveal').forEach(item => observer.observe(item));
   }
 
-  const timeline = document.querySelector('[data-timeline]');
-  const experiences = document.querySelectorAll('[data-experience]');
-  let timelineFrame = 0;
-  const updateTimeline = () => {
-    timelineFrame = 0;
-    if (!timeline) return;
-    const rect = timeline.getBoundingClientRect();
-    const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.62 - rect.top) / rect.height));
-    timeline.style.setProperty('--progress', progress.toFixed(3));
-    experiences.forEach(item => item.classList.toggle('active', item.getBoundingClientRect().top < window.innerHeight * 0.64));
-  };
-  const requestTimelineUpdate = () => {
-    if (!timelineFrame) timelineFrame = window.requestAnimationFrame(updateTimeline);
-  };
-  updateTimeline();
-  window.addEventListener('scroll', requestTimelineUpdate, { passive: true });
-  window.addEventListener('resize', requestTimelineUpdate);
+  const gallery = document.querySelector('[data-gallery]');
+  const previous = document.querySelector('[data-gallery-prev]');
+  const next = document.querySelector('[data-gallery-next]');
+  if (gallery && previous && next) {
+    document.querySelector('[data-gallery-controls]').hidden = false;
+    const updateControls = () => {
+      const end = gallery.scrollWidth - gallery.clientWidth;
+      previous.disabled = gallery.scrollLeft < 2;
+      next.disabled = gallery.scrollLeft >= end - 2;
+    };
+    const move = direction => {
+      const card = gallery.querySelector('.snapshot');
+      const gap = parseFloat(getComputedStyle(gallery).columnGap) || 0;
+      const distance = card ? card.getBoundingClientRect().width + gap : gallery.clientWidth;
+      gallery.scrollBy({ left: direction * distance, behavior: reducedMotion ? 'auto' : 'smooth' });
+    };
+    previous.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    gallery.addEventListener('scroll', updateControls, { passive: true });
+    window.addEventListener('resize', updateControls);
+    gallery.querySelectorAll('img').forEach(img => img.addEventListener('load', updateControls, { once: true }));
+    updateControls();
+  }
 
-  const precisePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (!reduceMotion && precisePointer) {
-    document.querySelectorAll('.snapshot').forEach(snapshot => {
-      const media = snapshot.querySelector('.snapshot-media');
-      if (!media) return;
-
-      snapshot.addEventListener('pointermove', event => {
-        const rect = media.getBoundingClientRect();
-        const horizontal = (event.clientX - rect.left) / rect.width - 0.5;
-        const vertical = (event.clientY - rect.top) / rect.height - 0.5;
-        media.style.setProperty('--tilt-x', `${(-vertical * 2.4).toFixed(2)}deg`);
-        media.style.setProperty('--tilt-y', `${(horizontal * 2.8).toFixed(2)}deg`);
-      });
-
-      snapshot.addEventListener('pointerleave', () => {
-        media.style.setProperty('--tilt-x', '0deg');
-        media.style.setProperty('--tilt-y', '0deg');
-      });
+  /* Build a compact case-study index from the page's existing headings. */
+  const caseHero = document.querySelector('.case-hero');
+  const sections = [...document.querySelectorAll('.case-section[aria-labelledby]')];
+  if (caseHero && sections.length) {
+    const toc = document.createElement('nav');
+    toc.className = 'case-toc';
+    toc.setAttribute('aria-label', 'On this page');
+    const label = document.createElement('span');
+    label.textContent = 'In this case study';
+    toc.append(label);
+    sections.forEach(section => {
+      const headingId = section.getAttribute('aria-labelledby');
+      const title = section.querySelector('.case-rail p');
+      if (!headingId || !document.getElementById(headingId)) return;
+      const link = document.createElement('a');
+      link.href = `#${headingId}`;
+      link.textContent = title ? title.textContent.replace(/^\d+\s*\/\s*/, '') : document.getElementById(headingId).textContent;
+      toc.append(link);
     });
+    caseHero.querySelector('.case-hero-media')?.before(toc);
   }
-
-  const year = document.querySelector('[data-year]');
-  if (year) year.textContent = new Date().getFullYear();
 })();

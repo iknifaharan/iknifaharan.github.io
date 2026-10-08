@@ -4,23 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Advance Auto Parts Cash Application platform case study by UX/UI Designer Cyril Jose Knifaharan.">
-  <meta name="theme-color" content="#f2efe5">
+  <meta name="theme-color" content="#141517">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
   <title>Advance Auto Parts Case Study — Cyril Jose Knifaharan</title>
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="../css/case-study.css">
+  <link rel="stylesheet" href="../css/motion.css">
 </head>
 <body class="case-page advance">
   <a class="skip-link" href="#case-main">Skip to case study</a>
   <header class="case-header">
+    <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
     <nav class="case-nav shell" aria-label="Case study navigation">
-      <a class="brand" href="../index.html"><span>CJK</span><small>UX / UI DESIGN</small></a>
+      <a class="brand" href="../index.html" aria-label="Cyril Jose Knifaharan, home"><span class="brand-mark" aria-hidden="true">c.</span><span class="brand-name">Cyril Jose<span>UX/UI & Product Designer</span></span></a>
       <div class="case-nav-links"><a href="#top">Overview</a><a href="../index.html#work">All work</a><a href="mailto:knifaharan@outlook.com">Email ↗</a></div>
     </nav>
   </header>
+  <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false" hidden>Pause motion Ⅱ</button>
 
   <main id="case-main">
     <section class="case-hero shell" id="top" aria-labelledby="case-title">
-      <p class="case-kicker reveal"><span>Case study / 03</span><span>Financial operations</span></p>
+      <p class="case-kicker reveal"><span>Case study / 01</span><span>Financial operations</span></p>
       <h1 id="case-title" class="reveal">Turning payment volume into <em>accountable work.</em></h1>
       <div class="case-intro reveal">
         <p class="case-intro-label">Advance Auto Parts</p>
@@ -32,6 +37,7 @@
           <div><dt>Scope</dt><dd>Requirements, UX and UI</dd></div>
         </dl>
       </div>
+      <aside class="case-contribution"><h2>My contribution</h2><p>I designed the cash-application experience from scratch within the existing Speedbill framework: dashboard visibility, batch assignment, assignee views, and payment application.</p></aside>
       <figure class="case-hero-media reveal"><img src="../assets/images/case-studies/advance-dashboard.webp" alt="Advance Auto Parts Cash Application dashboard with payment totals, batch filters, ownership, and exception statuses"></figure>
     </section>
 
@@ -130,8 +136,8 @@
       <div class="shell">
         <div class="case-explore-head"><span>Continue exploring</span><h2 id="other-work-title">Other case studies</h2></div>
         <nav class="case-card-grid" aria-label="Other case studies">
-          <a class="case-card case-card-tv" href="transvirtual.html"><span>01 / Logistics SaaS</span><strong>TransVirtual</strong><p>Operational clarity for complex logistics work.</p><i aria-hidden="true">↗</i></a>
-          <a class="case-card case-card-qwqer" href="qwqer.html"><span>02 / Delivery platform</span><strong>QWQER</strong><p>Confidence and momentum for delivery partners.</p><i aria-hidden="true">↗</i></a>
+          <a class="case-card case-card-tv" href="transvirtual.html"><span>02 / Logistics SaaS</span><strong>TransVirtual</strong><p>Operational clarity for complex logistics work.</p><i aria-hidden="true">↗</i></a>
+          <a class="case-card case-card-qwqer" href="qwqer.html"><span>03 / Delivery platform</span><strong>QWQER</strong><p>Confidence and momentum for delivery partners.</p><i aria-hidden="true">↗</i></a>
           <a class="case-card case-card-staircase" href="staircase.html"><span>04 / Mentorship</span><strong>Staircase</strong><p>Mentor discovery, booking, and continuity.</p><i aria-hidden="true">↗</i></a>
         </nav>
       </div>
@@ -140,5 +146,6 @@
 
   <footer class="case-footer shell"><p>© <span data-year></span> Cyril Jose Knifaharan</p><a href="../index.html">Return home ↑</a></footer>
   <script src="../script.js" defer></script>
+  <script src="../motion.js" defer></script>
 </body>
 </html>
